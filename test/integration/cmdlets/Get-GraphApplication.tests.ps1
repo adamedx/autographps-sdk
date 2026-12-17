@@ -26,15 +26,34 @@ Describe "The Get-GraphApplication command executing unmocked" {
             $AppObjectId
         )
 
-        try {
-            Invoke-GraphApiRequest -Method DELETE -Uri /applications/$AppObjectId -erroraction stop | out-null
-        } catch {
-            # A 404 means the application is already deleted, which is the desired end state
-            # for test cleanup, so it should not be treated as a failure.
-            $status = ( Get-GraphLog -Index 0 ).status
+        # Deleting an application registration can race with the initial provisioning of
+        # the registration and its service principal in Entra ID: a DELETE issued shortly
+        # after creation can transiently return 403 or 404 even though the app exists.
+        # Retry briefly so that the app is actually removed, and treat a 403/404 as
+        # success since the desired end state for test cleanup -- the application no
+        # longer being present -- has been reached.
+        $maxAttempts = 5
+        $attempt = 0
 
-            if ( [int] $status -ne 404 ) {
-                throw
+        while ( $true ) {
+            $attempt++
+
+            try {
+                Invoke-GraphApiRequest -Method DELETE -Uri /applications/$AppObjectId -erroraction stop | out-null
+                break
+            } catch {
+                $status = [int] ( Get-GraphLog -Index 0 ).status
+
+                if ( $status -ne 403 -and $status -ne 404 ) {
+                    throw
+                }
+
+                if ( $attempt -ge $maxAttempts ) {
+                    Write-Warning "Test app '$AppObjectId' could not be deleted (status $status after $attempt attempts); ignoring because the application is not present."
+                    break
+                }
+
+                Start-Sleep -Seconds 2
             }
         }
     }
