@@ -25,7 +25,18 @@ Describe "The Get-GraphApplication command executing unmocked" {
             [parameter(mandatory=$true)]
             $AppObjectId
         )
-        Invoke-GraphApiRequest -Method DELETE -Uri /applications/$AppObjectId | out-null
+
+        try {
+            Invoke-GraphApiRequest -Method DELETE -Uri /applications/$AppObjectId -erroraction stop | out-null
+        } catch {
+            # A 404 means the application is already deleted, which is the desired end state
+            # for test cleanup, so it should not be treated as a failure.
+            $status = ( Get-GraphLog -Index 0 ).status
+
+            if ( [int] $status -ne 404 ) {
+                throw
+            }
+        }
     }
 
     Context "When getting applications" {
