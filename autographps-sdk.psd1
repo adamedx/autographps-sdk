@@ -249,30 +249,25 @@ PrivateData = @{
 
         # ReleaseNotes of this module
         ReleaseNotes = @'
-## AutoGraphPS-SDK 0.32.0 Release Notes
+## AutoGraphPS-SDK 0.33.0 Release Notes
 
-Authentication broker support along with branding and documentation updates related to AAD -> Entra rename.
+
 
 ### New dependencies
 
-* Update to Microsoft.Identity.Client 4.66.1 (aka MSAL).
-* New optional dependency Microsoft.Identity.Client.Broker 4.66.1 for authentication broker support (Windows only)
+* Update to Microsoft.Identity.Client 4.XX.X (aka MSAL).
+* Update Microsoft.Identity.Client.Broker 4.XX.X for authentication broker support (Windows only)
 
 ### Breaking changes
 
-* New default app id (client id) for the module has been changed: A new application id, c98eb929-2053-4b03-b680-a5efcbd59035 is the default.
-  The earlier app id, ac70e3e2-a821-4d19-839c-b8af4515254b is no longer in use to avoid the small chance that adding broker support to its configuration could break existing users.
+None.
 
 ### New features
 
-* The `Connect-GraphApi` and `New-GraphConnection` commands expose a new `-UseBroker` parameter. This enables support for [authentication broker sign-ins on Windows](https://learn.microsoft.com/en-us/entra/msal/dotnet/acquiring-tokens/desktop-mobile/wam) for improved security features offered by the native capabilities of the operating system and device, including limiting the use of refresh tokens to the device that acquired the original token.
-* The UseBroker parameter of the new commands is also supported as an attribute of the connection settings -- see the schema documentation at [Settings Schema definition file](https://github.com/adamedx/autographps-sdk/blob/main/docs/settings/settings.schema.json).
-* Runtime command help and other documentation is updated to reflect the rebranding of Azure Active Directory to 'Entra'.
+None.
 
 ### Fixed defects
 
-* Fixed garbled property name for CreatedDateTime property in application and service principal list views.
-* The schema documentation file itself used an invalid schema URI -- without the fix for this, schema-aware tools such as vscode would not be able to validate or apply schema information to files that conformed to the schema.
 None.
 
 '@
