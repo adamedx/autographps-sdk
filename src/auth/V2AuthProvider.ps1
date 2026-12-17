@@ -14,6 +14,7 @@
 
 . (import-script DeviceCodeAuthenticator)
 . (import-script ConsoleAPI)
+. (import-script AssemblyResolver)
 
 ScriptClass V2AuthProvider {
     # TODO: Consider removing this store of app contexts, and making auth context
@@ -344,3 +345,19 @@ ScriptClass V2AuthProvider {
 }
 
 $::.V2AuthProvider |=> __initialize $psscriptroot
+
+# On Windows PowerShell, register an assembly resolver that acts as a binding
+# redirect substitute for version mismatches among the auth library's dependencies
+# -- see AssemblyResolver.ps1 for details. This happens at module load time so
+# that it is in place before any of the auth library's assemblies is bound. Note
+# that the registration must be done here rather than inside InitializeProvider
+# because ScriptClass methods execute in a dynamic module session state that does
+# not see functions defined in this module.
+$authLibPath = join-path $psscriptroot ../../lib
+$authTargetFramework = if ( $PSEdition -ne 'Desktop' ) {
+    'net6.0'
+} else {
+    'net472'
+}
+
+Register-ModuleAssemblyResolver -SearchPaths @($authLibPath, (join-path $authLibPath $authTargetFramework))

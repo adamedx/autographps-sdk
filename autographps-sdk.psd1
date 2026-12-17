@@ -136,6 +136,7 @@ CmdletsToExport = @()
         '.\src\cmdlets.ps1'
         '.\src\formats.ps1'
         '.\src\graph-sdk.ps1'
+        '.\src\auth\AssemblyResolver.ps1'
         '.\src\auth\AuthProvider.ps1'
         '.\src\auth\CompiledConsoleAPI.ps1'
         '.\src\auth\CompiledDeviceCodeAuthenticator.ps1'
