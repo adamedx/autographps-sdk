@@ -3,7 +3,7 @@
 | [Documentation](https://github.com/adamedx/autographps/blob/main/docs/WALKTHROUGH.md) | [Installation](#Installation) | [Using AutoGraphPS-SDK](#Usage) | [Command inventory](#Reference) | [Contributing and development](#contributing-and-development) |
 |-------------|-------------|-------------|-------------|-------------|
 
-[![Build Status](https://adamedx.visualstudio.com/AutoGraphPS/_apis/build/status/AutoGraphPS-SDK-CI?branchName=main)](https://adamedx.visualstudio.com/AutoGraphPS/_build/latest?definitionId=4&branchName=main)
+[![Build](https://img.shields.io/github/actions/workflow/status/adamedx/autographps-sdk/ci.yml?branch=main&label=build)](https://github.com/adamedx/autographps-sdk/actions/workflows/ci.yml)
 
 ## Overview
 
