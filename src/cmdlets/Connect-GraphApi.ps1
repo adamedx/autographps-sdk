@@ -451,12 +451,6 @@ function Connect-GraphApi {
             }
         }
 
-        $validatedCloud = if ( $Cloud ) {
-            [GraphCloud] $Cloud
-        } else {
-            ([GraphCloud]::Public)
-        }
-
         # PS language note: comparison against null only works
         # in the general case if the variable is on the right hand side of
         # the comparison operator. Specifically the expression

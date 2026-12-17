@@ -252,12 +252,12 @@ PrivateData = @{
         ReleaseNotes = @'
 ## AutoGraphPS-SDK 0.33.0 Release Notes
 
-
+Dependency updates and bug fixes.
 
 ### New dependencies
 
-* Update to Microsoft.Identity.Client 4.XX.X (aka MSAL).
-* Update Microsoft.Identity.Client.Broker 4.XX.X for authentication broker support (Windows only)
+* Update to Microsoft.Identity.Client 4.94.0 (aka MSAL).
+* Update Microsoft.Identity.Client.Broker 4.94.0 for authentication broker support (Windows only)
 
 ### Breaking changes
 
@@ -269,7 +269,8 @@ None.
 
 ### Fixed defects
 
-None.
+* Connect-GraphApi with custom endpoints fails if local config specifies a default cloud
+* Workaround for PS 5.1 Desktop failing assembly version conflicts exposed by MSAL 4.94.0
 
 '@
 
