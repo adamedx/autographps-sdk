@@ -2,6 +2,7 @@
 
 ## To-do items -- prioritized
 
+* Fix Connect-GraphApi -Reconnect so that it doesn't create a new connection, just signs in again with new permissions
 * Make Get-GraphResource correctly use the pipeline
 * Generate URIs for when connection is offline in lieu of requests
 * Add global request id preference

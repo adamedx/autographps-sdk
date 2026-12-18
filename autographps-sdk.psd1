@@ -270,7 +270,10 @@ None.
 ### Fixed defects
 
 * Connect-GraphApi with custom endpoints fails if local config specifies a default cloud
-* Workaround for PS 5.1 Desktop failing assembly version conflicts exposed by MSAL 4.94.0
+* Workaround for PS 5.1 Desktop failing assembly version conflicts -- no previous impact
+  because there were no conflicting versions, but the issue was exposed by the MSAL 4.94.0
+  update in this release.
+* Connect-GraphApi -Reconnect did not allow specification of the -Permissions parameter.
 
 '@
 
