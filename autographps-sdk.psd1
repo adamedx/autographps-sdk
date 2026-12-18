@@ -27,7 +27,7 @@ Author = 'Adam Edwards'
 CompanyName = 'Modulus Group'
 
 # Copyright statement for this module
-Copyright = '(c) 2023 Adam Edwards.'
+Copyright = '(c) 2027 Adam Edwards.'
 
 # Description of the functionality provided by this module
 Description = 'PowerShell SDK for Microsoft Graph automation'
