@@ -305,6 +305,7 @@ function Connect-GraphApi {
         [parameter(parametersetname='autocert')]
         [parameter(parametersetname='secret')]
         [parameter(parametersetname='current')]
+        [parameter(parametersetname='reconnect')]
         [String[]] $Permissions = $null,
 
         [parameter(parametersetname='cloud')]
@@ -451,12 +452,6 @@ function Connect-GraphApi {
             }
         }
 
-        $validatedCloud = if ( $Cloud ) {
-            [GraphCloud] $Cloud
-        } else {
-            ([GraphCloud]::Public)
-        }
-
         # PS language note: comparison against null only works
         # in the general case if the variable is on the right hand side of
         # the comparison operator. Specifically the expression
@@ -519,8 +514,17 @@ function Connect-GraphApi {
                 write-verbose 'Reconnecting using the existing connection if it exists'
                 if ( $Permissions -and $context.connection -and $context.connection.identity ) {
                     write-verbose 'Creating connection from existing connection but with new permissions'
-                    $identity = new-so GraphIdentity $context.connection.identity.app $context.connection.graphEndpoint $context.connection.identity.tenantname
-                    new-so GraphConnection $context.connection.graphEndpoint $identity $::.ScopeHelper.DefaultScope $NoBrowserSigninUI.IsPresent
+                    # A much better way to do this is to have a constructor that takes an existing connection
+                    # as an argument to "copy" it -- here we are explicitly passing each constructor argument
+                    # from the source connection, and when new arguments are added to the constructor this code
+                    # will likely need modification. This is already been an issue -- the AllowMSA property had
+                    # been omitted and is being added back in this change.
+                    $identity = new-so GraphIdentity $context.connection.identity.app $context.connection.graphEndpoint $context.connection.identity.tenantname $context.connection.identity.AllowMSA
+
+                    # Note that this is creating a new connection, so we won't duplicate the name. A better experience
+                    # would be to modify the permissions. A 'Reconnect' method on the connection to allow us to avoid creating a
+                    # new connection in the first place
+                    new-so GraphConnection $context.connection.graphEndpoint $identity $Permissions $NoBrowserSigninUI.IsPresent $context.connection.UserAgent $null $context.connection.ConsistencyLevel $context.connection.UseBroker
                 } else {
                     write-verbose 'Just reconnecting the existing connection'
                     $context.connection

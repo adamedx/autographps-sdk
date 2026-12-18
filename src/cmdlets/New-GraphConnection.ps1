@@ -312,6 +312,7 @@ function New-GraphConnection {
         [parameter(parametersetname='customendpoint')]
         [SecureString] $Password,
 
+        [parameter(parametersetname='customendpoint')]
         [parameter(parametersetname='msgraph')]
         [parameter(parametersetname='cloud', mandatory=$true)]
         [parameter(parametersetname='cert')]

@@ -12,6 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Note that configuration under the repository's .testconfig subcirectory
+# can override behavior of this script, including credentials such as
+# certificates used to run the integration tests
+
 [cmdletbinding(positionalbinding=$false)]
 param(
     [parameter(position=0)]
