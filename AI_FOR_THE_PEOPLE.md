@@ -55,7 +55,7 @@ AI is most dangerous *when it is not collectively controlled by the people of a 
 * Loss of human sense of purpose and resulting civilizational collapse
 * Human rights abuses as automated AI with no or "programmable morality" is granted the ability to conduct military operations
 
-### Larger language model doomsday: out of scope!
+### Large language model doomsday: out of scope!
 
 Note that in none of the scenarios above is the concept of a "rogue AI" listed as a concern.
 
