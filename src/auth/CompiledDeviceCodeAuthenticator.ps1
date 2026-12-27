@@ -14,10 +14,23 @@
 
 $authLibraryPath = [System.Reflection.Assembly]::GetAssembly(([Microsoft.Identity.Client.PublicClientApplication])).location
 
+# On .NET (PowerShell 7+), the MSAL assembly references the netstandard facade, which
+# isn't referenced automatically by Add-Type -- without it, compilation of the code
+# below fails with CS0012 errors. Resolve the facade and reference it explicitly:
+$netstandardPath = Join-Path $PSHOME 'netstandard.dll'
+if ( ! (Test-Path $netstandardPath) ) {
+    $netstandardPath = [System.AppDomain]::CurrentDomain.Load('netstandard').Location
+}
+
+$referencedAssemblies = @($authLibraryPath, 'System.Console', 'System.Threading.Tasks', 'System.Threading', 'System.Runtime.Extensions')
+if ( $netstandardPath -and (Test-Path $netstandardPath) ) {
+    $referencedAssemblies += $netstandardPath
+}
+
 # Use C# here due to threading complications when using AcquireTokenWithDeviceCodeAsync.
 #
 try {
-    add-type -referencedassemblies $authLibraryPath, System.Console, System.Threading.Tasks, System.Threading, System.Runtime.Extensions -ignorewarnings @'
+    add-type -referencedassemblies $referencedAssemblies -ignorewarnings @'
     using System;
     using System.IO;
     using System.Threading;

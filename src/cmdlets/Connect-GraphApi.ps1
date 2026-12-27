@@ -95,7 +95,7 @@ Specifies the cloud to which requests that use the resulting connection should b
 Specifies the OAuth2 protocol redirect URI (also known as reply url) to be used during any sign-ins required by this connection. Since this module's default application identifier is registered as a native, public client application, the default for the AppRedirectUri parameter is http://localhost. If the application specified by the AppId or by the profile settings is not configured to include http://localhost in its list of allowed redirect URI's, then the AppRedirectUri must be specified to Connect-GraphApi for the sign-in to be successful.
 
 .PARAMETER NoBrowserSigninUI
-Specifies that this connection must not rely on a web browser for any interactive sign-in flows -- by default, interactive sign-in flows will use a web browser on the local system.
+Specifies that this connection should use device code flow and must not rely on a web browser for any interactive sign-in flows. Without this parameter interactive sign-in flows default to the use a web browser on the local system. Device code sign-in may not support requirements such as multi-factor authentication (MFA).
 
 .PARAMETER GraphEndpointUri
 Specifies the Graph API endpoint. If this is not specified and the Cloud parameter is not specified, the default is https://graph.microsoft.com.
