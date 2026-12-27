@@ -171,16 +171,14 @@ ScriptClass LocalProfile {
                 $connectionData = $settingData.connectionData
                 $profileData = $settingData.profileData
 
-                # We need this strange workaround for scriptclass because scriptclass
-                # hosts the code for static methods in a separate 'custom' module from the rest
-                # of the class and the overall module itself. So commands exported
-                # by this module are invisible (unless you dot source the module's code
-                # instead of importing it as a module). So we inject the command script
-                # as a parameter, assuming that the caller of __initialize is outside of
-                # this custom module and has access to the New-GraphConnection command.
-                # TODO: Find a better way to do this. :) Easiest fix would be to simply make an internal
-                # version of New-GraphConnection exposed as a class method instead of using the command.
-                new-item -force function:New-GraphConnection -value $this.connectionCommand | out-null
+                # Scriptclass hosts the code for static methods in a separate 'custom' module
+                # from the rest of the class and the overall module itself, so commands exported
+                # by this module are invisible there. The connection command is therefore passed
+                # in as a parameter to __initialize. Rather than injecting it as a function
+                # named New-GraphConnection -- which pollutes the
+                # caller's session with a function that shadows the module's real command and
+                # cannot be cleanly undone -- invoke the scriptblock directly.
+                $connectionCommand = $this.connectionCommand
 
                 if ( $connectionData ) {
                     foreach ( $connectionElement in $connectionData.values ) {
@@ -194,7 +192,7 @@ ScriptClass LocalProfile {
                         }
 
                         try {
-                            New-GraphConnection @connectionParameters -Name $connectionProfile.Name | out-null
+                            & $connectionCommand @connectionParameters -Name $connectionProfile.Name | out-null
                         } catch {
                             write-warning "Unable to configure specified connection setting '$($connectionProfile.name)'"
                             write-warning $_.exception.message
