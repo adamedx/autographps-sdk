@@ -150,14 +150,14 @@ ScriptClass GraphConnection {
             }
         }
 
-        function NewSimpleConnection([string] $cloud = 'Public', [String[]] $ScopeNames, $anonymous = $false, $tenantName = $null, $userAgent = $null, $allowMSA = $true, $name, [string] $consistencyLevel, [bool] $useBroker = $false ) {
+        function NewSimpleConnection([string] $cloud = 'Public', [String[]] $ScopeNames, $anonymous = $false, $tenantName = $null, $userAgent = $null, $allowMSA = $true, $name, [string] $consistencyLevel, [bool] $useBroker = $false, $noBrowserUI = $false ) {
             $endpoint = new-so GraphEndpoint $cloud $null $null $null
             $app = new-so GraphApplication $::.Application.DefaultAppId
             $identity = if ( ! $anonymous ) {
                 new-so GraphIdentity $app $endpoint $tenantName $allowMSA
             }
 
-            new-so GraphConnection $endpoint $identity $ScopeNames $false $userAgent $name $consistencyLevel $useBroker
+            new-so GraphConnection $endpoint $identity $ScopeNames $noBrowserUI $userAgent $name $consistencyLevel $useBroker
         }
 
         # TODO: This is not currently used, was originally a way to wrap the connection object into something user-friendly.

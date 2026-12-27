@@ -264,11 +264,13 @@ None.
 
 ### New features
 
-None.
+* UseDeviceCodeSignin alias for NoBrowserSigninUi parameter for Connect-GraphApi command
+* UseDeviceCodeSignin alias for NoBrowserSigninUi parameter for New-GraphConnection command
 
 ### Fixed defects
 
 * The NoBrowserSigninUi parameter of Connect-GraphApi used to force device code flow sign-in caused a crash on PowerShell 7 (PowerShell 5 was not impacted). This has been fixed.
+* The NoBrowserSigninUi parameter used to specify DeviceCodeSIgnin had no effect because it was being ignored
 
 '@
 
