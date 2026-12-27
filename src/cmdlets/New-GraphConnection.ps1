@@ -1,4 +1,4 @@
-# Copyright 2021, Adam Edwards
+# Copyright 2026, Adam Edwards
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -325,6 +325,7 @@ function New-GraphConnection {
         [alias('ReplyUrl')]
         [Uri] $AppRedirectUri,
 
+        [Alias('UseDeviceCodeSignIn')]
         [Switch] $NoBrowserSigninUI,
 
         [parameter(parametersetname='customendpoint', mandatory=$true)]
