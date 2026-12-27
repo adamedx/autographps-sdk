@@ -1,4 +1,4 @@
-# Copyright 2021, Adam Edwards
+# Copyright 2026, Adam Edwards
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -55,7 +55,17 @@ ScriptClass GraphConnection {
             }
         }
 
-        $this.NoBrowserUI = ! $::.Application.SupportsBrowserSignin -or $noBrowserUI -or $isRemotePSSession
+        # Previously we also disabled browser support and forced device code signin
+        # for remote PS sessions, but we are removing this because device code flow
+        # is now considered unsafe for production -- for example, it does not support
+        # multi-factor authentication (MFA). So the user must explicitly disable
+        # (or the app must explicitly not support browsers, though this latter consideration
+        # is no longer really applicable since at the time of this change this application
+        # level flag is now always set to true (previously there were some platform-specific
+        # tests for supporting it, those are no longer considered relevant). Users can
+        # still override and force device code flow by specifying the option to do so at
+        # connect time.
+        $this.NoBrowserUI = ! $::.Application.SupportsBrowserSignin -or $noBrowserUI
 
         $this.Scopes = $Scopes
 
@@ -140,14 +150,14 @@ ScriptClass GraphConnection {
             }
         }
 
-        function NewSimpleConnection([string] $cloud = 'Public', [String[]] $ScopeNames, $anonymous = $false, $tenantName = $null, $userAgent = $null, $allowMSA = $true, $name, [string] $consistencyLevel, [bool] $useBroker = $false ) {
+        function NewSimpleConnection([string] $cloud = 'Public', [String[]] $ScopeNames, $anonymous = $false, $tenantName = $null, $userAgent = $null, $allowMSA = $true, $name, [string] $consistencyLevel, [bool] $useBroker = $false, $noBrowserUI = $false ) {
             $endpoint = new-so GraphEndpoint $cloud $null $null $null
             $app = new-so GraphApplication $::.Application.DefaultAppId
             $identity = if ( ! $anonymous ) {
                 new-so GraphIdentity $app $endpoint $tenantName $allowMSA
             }
 
-            new-so GraphConnection $endpoint $identity $ScopeNames $false $userAgent $name $consistencyLevel $useBroker
+            new-so GraphConnection $endpoint $identity $ScopeNames $noBrowserUI $userAgent $name $consistencyLevel $useBroker
         }
 
         # TODO: This is not currently used, was originally a way to wrap the connection object into something user-friendly.

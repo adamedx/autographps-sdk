@@ -12,7 +12,7 @@
 RootModule = 'autographps-sdk.psm1'
 
 # Version number of this module.
-ModuleVersion = '0.33.0'
+ModuleVersion = '0.34.0'
 
 # Supported PSEditions
 CompatiblePSEditions = @('Desktop', 'Core')
@@ -250,14 +250,13 @@ PrivateData = @{
 
         # ReleaseNotes of this module
         ReleaseNotes = @'
-## AutoGraphPS-SDK 0.33.0 Release Notes
+## AutoGraphPS-SDK 0.34.0 Release Notes
 
-Dependency updates and bug fixes.
+Fix broken device code sign-in on PowerShell 7 only.
 
 ### New dependencies
 
-* Update to Microsoft.Identity.Client 4.94.0 (aka MSAL).
-* Update Microsoft.Identity.Client.Broker 4.94.0 for authentication broker support (Windows only)
+None.
 
 ### Breaking changes
 
@@ -265,15 +264,13 @@ None.
 
 ### New features
 
-None.
+* UseDeviceCodeSignin alias for NoBrowserSigninUi parameter for Connect-GraphApi command
+* UseDeviceCodeSignin alias for NoBrowserSigninUi parameter for New-GraphConnection command
 
 ### Fixed defects
 
-* Connect-GraphApi with custom endpoints fails if local config specifies a default cloud
-* Workaround for PS 5.1 Desktop failing assembly version conflicts -- no previous impact
-  because there were no conflicting versions, but the issue was exposed by the MSAL 4.94.0
-  update in this release.
-* Connect-GraphApi -Reconnect did not allow specification of the -Permissions parameter.
+* The NoBrowserSigninUi parameter of Connect-GraphApi used to force device code flow sign-in caused a crash on PowerShell 7 (PowerShell 5 was not impacted). This has been fixed.
+* The NoBrowserSigninUi parameter used to specify DeviceCodeSIgnin had no effect because it was being ignored
 
 '@
 

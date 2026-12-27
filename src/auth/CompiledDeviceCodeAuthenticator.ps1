@@ -1,4 +1,4 @@
-# Copyright 2024, Adam Edwards
+# Copyright 2026, Adam Edwards
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,10 +14,40 @@
 
 $authLibraryPath = [System.Reflection.Assembly]::GetAssembly(([Microsoft.Identity.Client.PublicClientApplication])).location
 
+# On .NET (PowerShell 7+), the MSAL assembly references the netstandard facade, which
+# isn't referenced automatically by Add-Type -- without it, compilation of the code
+# below fails with CS0012 errors. Resolve the facade and reference it explicitly.
+# On Windows PowerShell, $PSHOME doesn't contain the facade, so fall back to loading
+# it by name; if it can't be resolved, skip the reference -- only the .NET build of
+# MSAL needs it:
+$netstandardPath = Join-Path $PSHOME 'netstandard.dll'
+if ( ! (Test-Path $netstandardPath) ) {
+    $netstandardAssembly = $null
+
+    try {
+        $netstandardAssembly = [System.AppDomain]::CurrentDomain.Load('netstandard')
+    } catch {
+        try {
+            $netstandardAssembly = [System.Reflection.Assembly]::LoadWithPartialName('netstandard')
+        } catch {
+            $netstandardAssembly = $null
+        }
+    }
+
+    if ( $netstandardAssembly ) {
+        $netstandardPath = $netstandardAssembly.Location
+    }
+}
+
+$referencedAssemblies = @($authLibraryPath, 'System.Console', 'System.Threading.Tasks', 'System.Threading', 'System.Runtime.Extensions')
+if ( $netstandardPath -and (Test-Path $netstandardPath) ) {
+    $referencedAssemblies += $netstandardPath
+}
+
 # Use C# here due to threading complications when using AcquireTokenWithDeviceCodeAsync.
 #
 try {
-    add-type -referencedassemblies $authLibraryPath, System.Console, System.Threading.Tasks, System.Threading, System.Runtime.Extensions -ignorewarnings @'
+    add-type -referencedassemblies $referencedAssemblies -ignorewarnings @'
     using System;
     using System.IO;
     using System.Threading;
