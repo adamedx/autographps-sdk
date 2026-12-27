@@ -12,6 +12,53 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# The tests in this file pollute the PowerShell session they run in: the
+# LocalProfile class injects the connection command as a function:New-GraphConnection
+# (see LocalProfile.ps1), and that replacement can not be fully reversed -- a
+# function created from a scriptblock does not preserve parameter aliases, and the
+# injected function shadows the module's real cmdlet for the rest of the session.
+# To keep this pollution from affecting other test files that run in the same
+# Pester session, the real tests below run in a child PowerShell session (of the
+# same edition as this session) and the exit code of that session is asserted here.
+if ( ! $env:AUTOGRAPH_LOCALPROFILE_ISOLATED_RUN ) {
+    $localProfileTestFile = Join-Path $psscriptroot 'LocalProfile.tests.ps1'
+    $localProfileRepoRoot = Split-Path (Split-Path $psscriptroot -Parent) -Parent
+    $importDevModuleScript = Join-Path $localProfileRepoRoot 'build\import-devmodule.ps1'
+
+    Describe 'LocalProfile class' {
+        It 'Should pass all LocalProfile tests when run in an isolated session' {
+            $psExe = (Get-Process -Id $PID).Path
+
+            # Note: do not set $ErrorActionPreference to 'Stop' in the child
+            # session -- the module import emits non-terminating errors while
+            # probing for the nested scriptclass module that are harmless but
+            # would become fatal under a 'Stop' preference.
+            $childCommand = @"
+`$env:AUTOGRAPH_LOCALPROFILE_ISOLATED_RUN = '1'
+Set-Location '$localProfileRepoRoot'
+. (& '$importDevModuleScript' -nonewshell)
+if ( ! (Get-Module autographps-sdk) ) { exit 3 }
+Import-Module Pester -RequiredVersion 4.8.1 -ErrorAction Ignore
+if ( ! (Get-Module Pester) ) { Import-Module Pester }
+`$result = Invoke-Pester -Script '$localProfileTestFile' -PassThru
+if ( `$result.TotalCount -eq 0 ) { exit 2 }
+exit `$result.FailedCount
+"@
+
+            $output = & $psExe -NoProfile -Command $childCommand 2>&1
+            $exitCode = $LASTEXITCODE
+
+            if ( $exitCode -ne 0 ) {
+                Write-Host (($output | Out-String).Trim())
+            }
+
+            $exitCode | Should Be 0
+        }
+    }
+
+    return
+}
+
 $testSettingsFilePath = "$psscriptroot/../../test/assets/profilesettings/testsettings1.json"
 $testSettingsFilePath2 = "$psscriptroot/../../test/assets/profilesettings/testsettings2.json"
 $testSettings = get-content $testSettingsFilePath | out-string | convertfrom-json
@@ -21,6 +68,14 @@ $testSettings = get-content $testSettingsFilePath | out-string | convertfrom-jso
 # This does result in more checks to see if properties exist, this coudl
 # probably be generalized to make the tests more readable.
 set-strictmode -version 2
+
+# Capture the scriptblock of the real New-GraphConnection command now, before the
+# test setup below injects a mock function of the same name into the module scope.
+# After that injection, 'get-command New-GraphConnection' resolves to the injected
+# function, so resolving the command again (e.g., in DisableSettings) would restore
+# the mock rather than the real command, corrupting the command for the remainder
+# of the test session.
+$realNewGraphConnectionScriptBlock = (get-command New-GraphConnection).ScriptBlock
 
 function EnableSettings($settingsPath, $connectionCreator)  {
     $settingsPath = if ( $settingsPath ) {
@@ -38,7 +93,7 @@ function EnableSettings($settingsPath, $connectionCreator)  {
     $connectionScriptBlock = if ( $connectionCreator ) {
         $connectionCreator
     } else {
-        (get-command New-GraphConnection).ScriptBlock
+        $realNewGraphConnectionScriptBlock
     }
 
     $warningpreference = 'silentlycontinue'
@@ -61,7 +116,7 @@ function DisableSettings {
     $::.LocalSettings |=> __initialize
     $::.LocalConnectionProfile |=> __initialize
     $::.GraphConnection |=> __initialize
-    $::.LocalProfile |=> __initialize (get-command New-GraphConnection).ScriptBlock
+    $::.LocalProfile |=> __initialize $realNewGraphConnectionScriptBlock
     $::.LogicalGraphManager.sessionManager = $null
     $::.GraphContext |=> __initialize
 }
